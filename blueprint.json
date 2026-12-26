@@ -1,0 +1,481 @@
+{
+ "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+ "landingPage": "/",
+ "features": {
+  "networking": true
+ },
+ "steps": [
+  {
+   "step": "login",
+   "username": "admin"
+  },
+  {
+   "step": "installTheme",
+   "themeData": {
+    "resource": "wordpress.org/themes",
+    "slug": "astra"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "woocommerce"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "elementor"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "header-footer-elementor"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "essential-addons-for-elementor-lite"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "wordpress-seo"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "ti-woocommerce-wishlist"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "forminator"
+   },
+   "options": {
+    "activate": true
+   }
+  },
+  {
+   "step": "setSiteLanguage",
+   "language": "ar"
+  },
+  {
+   "step": "mkdir",
+   "path": "/wordpress/adeem"
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/data.json",
+   "data": {
+    "resource": "bundled",
+    "path": "/data.json"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/hero.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/hero.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/logo.png",
+   "data": {
+    "resource": "bundled",
+    "path": "/logo.png"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p1.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p1.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p10.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p10.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p11.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p11.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p12.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p12.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p14.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p14.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p15.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p15.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p2.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p2.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p20a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p20a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p20b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p20b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p21a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p21a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p21b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p21b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p22a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p22a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p22b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p22b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p23a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p23a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p23b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p23b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p24a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p24a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p24b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p24b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p25a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p25a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p25b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p25b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p26.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p26.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p27.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p27.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p27b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p27b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p28.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p28.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p28b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p28b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p29.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p29.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p3.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p3.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p30.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p30.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p31.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p31.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p34.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p34.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p35.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p35.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p36a.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p36a.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p36b.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p36b.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p39.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p39.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p4.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p4.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p40.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p40.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p41.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p41.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p42.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p42.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p43.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p43.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p5.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p5.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p6.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p6.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p7.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p7.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p8.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p8.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/p9.jpg",
+   "data": {
+    "resource": "bundled",
+    "path": "/p9.jpg"
+   }
+  },
+  {
+   "step": "writeFile",
+   "path": "/wordpress/adeem/setup.php",
+   "data": {
+    "resource": "bundled",
+    "path": "/setup.php"
+   }
+  },
+  {
+   "step": "runPHP",
+   "code": "<?php require '/wordpress/wp-load.php'; require '/wordpress/adeem/setup.php';"
+  }
+ ]
+}
