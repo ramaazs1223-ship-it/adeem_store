@@ -1,4 +1,5 @@
 <?php
+// Adeem setup - version 3
 set_time_limit(0);
 ini_set('memory_limit','512M');
 ini_set('display_errors','1');
@@ -134,7 +135,7 @@ try {
 $c=wp_insert_comment(['comment_post_ID'=>$map[1],'comment_author'=>'زبون تجريبي','comment_author_email'=>'customer@example.com',
 'user_id'=>$customer,'comment_content'=>'تقييم تجريبي: قلم أنيق والكتابة فيه ناعمة.','comment_type'=>'review','comment_approved'=>1]);
 update_comment_meta($c,'rating',5);
-WC_Comments::clear_transients($map[1]);
+wc_delete_product_transients($map[1]);
 } catch(\Throwable $e) { $errors[]='Section 7: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 8. WooCommerce pages */
@@ -159,15 +160,15 @@ update_option('tinvwl-add_to_wishlist',array_merge((array)get_option('tinvwl-add
 /* 10. Elementor helpers */
 try {
 function adeem_eid(){ return substr(md5(uniqid('',true)),0,7); }
-function adeem_box($children,$settings=[],$inner=false){ return ['id'=>eid(),'elType'=>'container','isInner'=>$inner,'settings'=>$settings,'elements'=>$children]; }
-function adeem_w($type,$settings){ return ['id'=>eid(),'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[]]; }
+function adeem_box($children,$settings=[],$inner=false){ return ['id'=>adeem_eid(),'elType'=>'container','isInner'=>$inner,'settings'=>$settings,'elements'=>$children]; }
+function adeem_w($type,$settings){ return ['id'=>adeem_eid(),'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[]]; }
 function adeem_pad($t,$s){ return ['unit'=>'px','top'=>"$t",'bottom'=>"$t",'left'=>"$s",'right'=>"$s",'isLinked'=>false]; }
 function adeem_head($t,$color='#6B4226',$tag='h2'){ return adeem_w('heading',['title'=>$t,'align'=>'center','title_color'=>$color,'header_size'=>$tag]); }
 function adeem_para($t,$color='#3E2C23'){ return adeem_w('text-editor',['editor'=>'<p style="text-align:center">'.$t.'</p>','text_color'=>$color]); }
 function adeem_btn($t,$url){ return adeem_w('button',['text'=>$t,'link'=>['url'=>$url],'align'=>'center','background_color'=>'#7B2D26','button_text_color'=>'#F3E9D2']); }
 function adeem_pic($name,$url=''){ $id=adeem_img($name); $s=['image'=>['id'=>$id,'url'=>wp_get_attachment_url($id)]];
   if($url){ $s['link_to']='custom'; $s['link']=['url'=>$url]; } return adeem_w('image',$s); }
-function adeem_section($children,$bg='#F3E9D2'){ return adeem_box($children,['background_background'=>'classic','background_color'=>$bg,'padding'=>pad(60,20)]); }
+function adeem_section($children,$bg='#F3E9D2'){ $bg=$bg==='#FBF5E8'?'rgba(255,250,238,0.7)':'rgba(243,233,210,0)'; return adeem_box($children,['background_background'=>'classic','background_color'=>$bg,'padding'=>adeem_pad(60,20)]); }
 function adeem_row($cols,$width){ $out=[]; foreach($cols as $c) $out[]=adeem_box($c,['content_width'=>'full','width'=>['unit'=>'%','size'=>$width],'width_mobile'=>['unit'=>'%','size'=>100]],true);
   return adeem_box($out,['content_width'=>'full','flex_direction'=>'row','flex_wrap'=>'wrap','flex_justify_content'=>'center'],true); }
 function adeem_elementor_save($id,$els){
@@ -209,8 +210,9 @@ adeem_elementor_save($about,[adeem_section([adeem_head('حكاية أديم','#6
   adeem_para('الأديم هو الجلد المدبوغ ووجه الأرض، وعليه كتب العرب قبل الورق. أديم متجر لأدوات الكتابة والمراسلة العتيقة، لمن يحب أن يبقى لكلامه أثر.'),adeem_btn('تسوّق الآن',$shop)])]);
 $fields=[['name','name-1','اسمك',true],['email','email-1','بريدك الإلكتروني',true],['textarea','textarea-1','اكتب لنا ما تشاء',true]];
 $wrappers=[]; foreach($fields as $k=>$f) $wrappers[]=['wrapper_id'=>'wrapper-'.($k+1),'fields'=>[['element_id'=>$f[1],'type'=>$f[0],'cols'=>12,'field_label'=>$f[2],'required'=>$f[3]]]];
-$fid=Forminator_API::add_form('رسالة إلى أديم',$wrappers,['formName'=>'رسالة إلى أديم','submitData'=>['custom-submit-text'=>'أرسل الرسالة'],'thankyou-message'=>'وصلت رسالتك. سنرد عليك قريباً.']);
-$form=is_wp_error($fid)?'':'[forminator_form id="'.$fid.'"]';
+$fid=0; try { $fid=Forminator_API::add_form('رسالة إلى أديم',$wrappers,['formName'=>'رسالة إلى أديم','submitData'=>['custom-submit-text'=>'أرسل الرسالة'],'thankyou-message'=>'وصلت رسالتك. سنرد عليك قريباً.']);
+} catch(\Throwable $e) { $errors[]='Form: '.$e->getMessage(); }
+$form=(!$fid||is_wp_error($fid))?'':'[forminator_form id="'.$fid.'"]';
 $contact=adeem_page('تواصل معنا','contact');
 adeem_elementor_save($contact,[adeem_section([adeem_head('اكتب لنا رسالة','#6B4226','h1'),adeem_para('عمّان، الأردن · '.$email.' · 0781244476'),adeem_w('shortcode',['shortcode'=>$form]),adeem_btn('راسلنا على واتساب',$wa)])]);
 update_option('show_on_front','page'); update_option('page_on_front',$home);
@@ -232,7 +234,7 @@ $links=[]; foreach($pol as $slug=>$id) $links[]='<a style="color:#F3E9D2" href="
 /* 12. Menu, header, footer */
 try {
 $menu=wp_create_nav_menu('adeem-menu');
-foreach([$home,wc_get_page_id('shop'),$about,$contact,wc_get_page_id('cart'),$wish,wc_get_page_id('myaccount')] as $pid){
+foreach(array_filter([$home??0,wc_get_page_id('shop'),$about??0,$contact??0,wc_get_page_id('cart'),$wish??0,wc_get_page_id('myaccount')]) as $pid){
   wp_update_nav_menu_item($menu,0,['menu-item-object-id'=>$pid,'menu-item-object'=>'page','menu-item-type'=>'post_type','menu-item-status'=>'publish']);
 }
 set_theme_mod('nav_menu_locations',['primary'=>$menu,'mobile_menu'=>$menu]);
@@ -246,9 +248,9 @@ function adeem_hfe($title,$type,$els){
 adeem_hfe('Header','type_header',[adeem_box([
   adeem_box([adeem_pic('logo',home_url('/'))],['content_width'=>'full','width'=>['unit'=>'px','size'=>150]],true),
   adeem_box([adeem_w('navigation-menu',['menu'=>'adeem-menu','layout'=>'horizontal','dropdown'=>'tablet','color_menu_item'=>'#6B4226'])],['content_width'=>'full','width'=>['unit'=>'%','size'=>75],'width_mobile'=>['unit'=>'%','size'=>40]],true)
-],['flex_direction'=>'row','flex_align_items'=>'center','flex_justify_content'=>'space-between','background_background'=>'classic','background_color'=>'#F3E9D2','padding'=>pad(8,20)])]);
+],['flex_direction'=>'row','flex_align_items'=>'center','flex_justify_content'=>'space-between','background_background'=>'classic','background_color'=>'#F3E9D2','padding'=>adeem_pad(8,20)])]);
 adeem_hfe('Footer','type_footer',[adeem_box([adeem_head('أديم','#F3E9D2','h3'),adeem_para('على الأديم، يبقى الأثر · © 2026','#F3E9D2'),adeem_para(implode(' · ',$links),'#F3E9D2'),
-  adeem_w('button',['text'=>'واتساب','link'=>['url'=>$wa,'is_external'=>'on'],'background_color'=>'#2F6B4F','button_text_color'=>'#FFFFFF','_css_classes'=>'adeem-wa'])],['background_background'=>'classic','background_color'=>'#6B4226','padding'=>pad(30,20)])]);
+  adeem_w('button',['text'=>'واتساب','link'=>['url'=>$wa,'is_external'=>'on'],'background_color'=>'#2F6B4F','button_text_color'=>'#FFFFFF','_css_classes'=>'adeem-wa'])],['background_background'=>'classic','background_color'=>'#6B4226','padding'=>adeem_pad(30,20)])]);
 set_theme_mod('custom_logo',adeem_img('logo'));
 } catch(\Throwable $e) { $errors[]='Section 12: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
@@ -266,7 +268,16 @@ span.onsale{background:#B08D57!important}
 .adeem-wa{position:fixed!important;bottom:18px;left:18px;width:auto!important;z-index:999}
 .adeem-wa .elementor-button{border-radius:40px!important;background-color:#2F6B4F!important}
 ul.products li.product{transition:transform .4s}
-ul.products li.product:hover{transform:translateY(-5px)}');
+ul.products li.product:hover{transform:translateY(-5px)}
+body,.ast-separate-container{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.75%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3CfeColorMatrix values=%220 0 0 0 .42 0 0 0 0 .26 0 0 0 0 .15 0 0 0 .22 0%22/%3E%3C/filter%3E%3Crect width=%22240%22 height=%22240%22 filter=%22url(%23n)%22/%3E%3C/svg%3E"),radial-gradient(ellipse at center,rgba(255,250,235,.9) 0%,rgba(214,190,150,.55) 100%)!important;background-attachment:fixed!important}
+.site-content{background:transparent!important}
+.ast-article-single,.ast-article-post,.ast-woocommerce-container{background:rgba(251,245,232,.75)!important;border:1px solid rgba(176,141,87,.45);box-shadow:0 8px 30px rgba(74,44,24,.12)}
+.ehf-header #masthead{border-bottom:4px double #B08D57;box-shadow:0 4px 18px rgba(74,44,24,.15)}
+h2.elementor-heading-title::after{content:"❦";display:block;color:#B08D57;font-size:22px;margin-top:6px}
+ul.products li.product{background:#FBF5E8;padding:10px!important;border:1px solid #D8C3A0;box-shadow:0 6px 18px rgba(74,44,24,.14);text-align:center}
+.elementor-widget-image img{border:6px solid #FBF5E8;box-shadow:0 8px 22px rgba(74,44,24,.22)}
+.elementor-location-header img,#masthead .elementor-widget-image img{border:0;box-shadow:none}
+.post-type-archive-product .ast-woocommerce-container::before{content:"كل قطعةٍ هنا جزءٌ من رسالة";display:block;text-align:center;font-family:Amiri,serif;font-size:30px;color:#6B4226;padding:18px 0;border-bottom:4px double #B08D57;margin-bottom:24px}');
 } catch(\Throwable $e) { $errors[]='Section 13: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 14. Test order */
