@@ -1,5 +1,10 @@
 <?php
 set_time_limit(0);
+ini_set('memory_limit','512M');
+ini_set('display_errors','1');
+$errors=[];
+add_filter('wp_fatal_error_handler_enabled','__return_false');
+add_filter('wp_die_handler',function(){ return function($m){ echo "\nADEEM ERROR (wp_die): ".(is_wp_error($m)?$m->get_error_message():wp_strip_all_tags((string)$m))."\n"; exit(1); }; });
 $whatsapp='962781244476';
 $email='ramaazs@gmail.com';
 $wa='https://wa.me/'.$whatsapp.'?text='.rawurlencode('مرحباً أديم، عندي سؤال');
@@ -12,6 +17,7 @@ $dir='/wordpress/adeem/';
 $data=json_decode(file_get_contents($dir.'data.json'),true);
 
 /* 1. General settings */
+try {
 $opts=['blogname'=>'أديم','admin_email'=>$email,'woocommerce_email_from_address'=>$email,'blogdescription'=>'على الأديم، يبقى الأثر','timezone_string'=>'Asia/Amman',
 'woocommerce_default_country'=>'JO','woocommerce_currency'=>'JOD','woocommerce_price_num_decimals'=>2,
 'woocommerce_coming_soon'=>'no','woocommerce_enable_reviews'=>'yes','woocommerce_enable_review_rating'=>'yes',
@@ -20,8 +26,10 @@ $opts=['blogname'=>'أديم','admin_email'=>$email,'woocommerce_email_from_addr
 foreach($opts as $k=>$v) update_option($k,$v);
 update_option('woocommerce_onboarding_profile',['skipped'=>true]);
 global $wp_rewrite; $wp_rewrite->set_permalink_structure('/%postname%/');
+} catch(\Throwable $e) { $errors[]='Section 1: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 2. Shipping and payments */
+try {
 foreach([['عمّان','JO:AM','state',2],['باقي الأردن','JO','country',4]] as $z){
   $zone=new WC_Shipping_Zone(); $zone->set_zone_name($z[0]); $zone->add_location($z[1],$z[2]); $zone->save();
   $iid=$zone->add_shipping_method('flat_rate');
@@ -29,8 +37,10 @@ foreach([['عمّان','JO:AM','state',2],['باقي الأردن','JO','country
 }
 update_option('woocommerce_cod_settings',['enabled'=>'yes','title'=>'الدفع عند الاستلام','description'=>'ادفع نقداً عند استلام طلبك.','instructions'=>'رسالتك في الطريق إليك.']);
 update_option('woocommerce_bacs_settings',['enabled'=>'yes','title'=>'حوالة بنكية','description'=>'حوّل المبلغ إلى حساب المتجر (تجريبي).']);
+} catch(\Throwable $e) { $errors[]='Section 2: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 3. Users */
+try {
 function adeem_user($login,$role,$name){
   $id=username_exists($login);
   if(!$id) $id=wp_insert_user(['user_login'=>$login,'user_pass'=>'Adeem@2026','user_email'=>$login.'@example.com','display_name'=>$name,'role'=>$role]);
@@ -38,8 +48,10 @@ function adeem_user($login,$role,$name){
 }
 adeem_user('manager','shop_manager','مدير المتجر');
 $customer=adeem_user('customer','customer','زبون تجريبي');
+} catch(\Throwable $e) { $errors[]='Section 3: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 4. Images */
+try {
 function adeem_img($name){
   static $cache=[]; global $dir;
   if(isset($cache[$name])) return $cache[$name];
@@ -58,7 +70,10 @@ $lines=[1=>'لكلامٍ يستحق أن يبقى.',2=>'خفيفة على الي
 20=>'يحمل أيامك ولا يحكيها لأحد.',21=>'لون حكايتك القادمة.',22=>'القطرة التي تغلق السر.',23=>'رفيقة الطريق لأقلامك.',24=>'حرفٌ واحد، وتعرف من المرسل.',25=>'عقدة أخيرة قبل أن تُهدى.',
 26=>'ضوءٌ أخضر لسهرات الكتابة.',27=>'للوقت الذي لا يعود.',28=>'لترى ما فاتك بين السطور.',29=>'لرسائل لم تأتِ لحظة ردّها.',30=>'زهرة أوقفنا عندها الزمن.',31=>'مكانٌ آمن لما لا تقدر على رميه.',
 34=>'مكتبٌ يشبه من يجلس إليه.',35=>'اجمع ما بقي، واحفظه.',36=>'لأماكن تمنّيت أن تزورها.',39=>'تنتظر فيه الرسائل دورها.',40=>'سافر كثيراً، ويعرف كيف يحفظ السر.',41=>'صوت قديم من أيام الدراسة.',42=>'لكل رسالة وزنها.',43=>'يعدّ الأيام بهدوء.'];
+} catch(\Throwable $e) { $errors[]='Section 4: '.$e->getMessage().' (line '.$e->getLine().')'; }
+
 /* 5. Products */
+try {
 function adeem_cat($name){
   $t=term_exists($name,'product_cat');
   if(!$t) $t=wp_insert_term($name,'product_cat');
@@ -104,35 +119,45 @@ foreach($data['variable'] as $d){
   WC_Product_Variable::sync($pid);
   $map[$d['id']]=$pid;
 }
+} catch(\Throwable $e) { $errors[]='Section 5: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 6. SEO */
+try {
 foreach([1=>'قلم حبر نحاسي',20=>'دفتر جلدي',26=>'مصباح مكتب أخضر'] as $i=>$kw){
   update_post_meta($map[$i],'_yoast_wpseo_focuskw',$kw);
   update_post_meta($map[$i],'_yoast_wpseo_metadesc',$kw.' من متجر أديم، بطابع عتيق وصناعة أنيقة. اطلبه الآن مع التوصيل داخل الأردن.');
 }
+} catch(\Throwable $e) { $errors[]='Section 6: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 7. Sample review */
+try {
 $c=wp_insert_comment(['comment_post_ID'=>$map[1],'comment_author'=>'زبون تجريبي','comment_author_email'=>'customer@example.com',
 'user_id'=>$customer,'comment_content'=>'تقييم تجريبي: قلم أنيق والكتابة فيه ناعمة.','comment_type'=>'review','comment_approved'=>1]);
 update_comment_meta($c,'rating',5);
 WC_Comments::clear_transients($map[1]);
+} catch(\Throwable $e) { $errors[]='Section 7: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 8. WooCommerce pages */
+try {
 WC_Install::create_pages();
 wp_update_post(['ID'=>wc_get_page_id('shop'),'post_title'=>'المتجر']);
 wp_update_post(['ID'=>wc_get_page_id('cart'),'post_title'=>'السلة','post_content'=>'[woocommerce_cart]']);
 wp_update_post(['ID'=>wc_get_page_id('checkout'),'post_title'=>'إتمام الطلب','post_content'=>'[woocommerce_checkout]']);
 wp_update_post(['ID'=>wc_get_page_id('myaccount'),'post_title'=>'حسابي']);
+} catch(\Throwable $e) { $errors[]='Section 8: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 9. Wishlist */
+try {
 function adeem_page($title,$slug,$content=''){
   return wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>$title,'post_name'=>$slug,'post_content'=>$content]);
 }
 $wish=adeem_page('المفضلة','wishlist','[ti_wishlistsview]');
 update_option('tinvwl-page',array_merge((array)get_option('tinvwl-page',[]),['wishlist'=>$wish]));
 update_option('tinvwl-add_to_wishlist',array_merge((array)get_option('tinvwl-add_to_wishlist',[]),['position'=>'after','text'=>'أضف للمفضلة']));
+} catch(\Throwable $e) { $errors[]='Section 9: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 10. Elementor helpers */
+try {
 function adeem_eid(){ return substr(md5(uniqid('',true)),0,7); }
 function adeem_box($children,$settings=[],$inner=false){ return ['id'=>eid(),'elType'=>'container','isInner'=>$inner,'settings'=>$settings,'elements'=>$children]; }
 function adeem_w($type,$settings){ return ['id'=>eid(),'elType'=>'widget','widgetType'=>$type,'settings'=>$settings,'elements'=>[]]; }
@@ -153,8 +178,10 @@ function adeem_elementor_save($id,$els){
   update_post_meta($id,'_wp_page_template','elementor_header_footer');
   update_post_meta($id,'site-post-title','disabled');
 }
+} catch(\Throwable $e) { $errors[]='Section 10: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 11. Home, About, Contact */
+try {
 $shop=get_permalink(wc_get_page_id('shop'));
 $hero=adeem_img('hero');
 $home=adeem_page('الرئيسية','home');
@@ -200,8 +227,10 @@ $pol=[]; foreach($policy as $slug=>$x){
 update_option('wp_page_for_privacy_policy',$pol['privacy']);
 update_option('woocommerce_terms_page_id',$pol['terms']);
 $links=[]; foreach($pol as $slug=>$id) $links[]='<a style="color:#F3E9D2" href="'.get_permalink($id).'">'.$policy[$slug][0].'</a>';
+} catch(\Throwable $e) { $errors[]='Section 11: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 12. Menu, header, footer */
+try {
 $menu=wp_create_nav_menu('adeem-menu');
 foreach([$home,wc_get_page_id('shop'),$about,$contact,wc_get_page_id('cart'),$wish,wc_get_page_id('myaccount')] as $pid){
   wp_update_nav_menu_item($menu,0,['menu-item-object-id'=>$pid,'menu-item-object'=>'page','menu-item-type'=>'post_type','menu-item-status'=>'publish']);
@@ -221,8 +250,10 @@ adeem_hfe('Header','type_header',[adeem_box([
 adeem_hfe('Footer','type_footer',[adeem_box([adeem_head('أديم','#F3E9D2','h3'),adeem_para('على الأديم، يبقى الأثر · © 2026','#F3E9D2'),adeem_para(implode(' · ',$links),'#F3E9D2'),
   adeem_w('button',['text'=>'واتساب','link'=>['url'=>$wa,'is_external'=>'on'],'background_color'=>'#2F6B4F','button_text_color'=>'#FFFFFF','_css_classes'=>'adeem-wa'])],['background_background'=>'classic','background_color'=>'#6B4226','padding'=>pad(30,20)])]);
 set_theme_mod('custom_logo',adeem_img('logo'));
+} catch(\Throwable $e) { $errors[]='Section 12: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 13. Same colours and fonts on every page */
+try {
 wp_update_custom_css_post('@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap");
 body,.ast-separate-container,.site-content{background-color:#F3E9D2!important;color:#3E2C23;font-family:Tajawal,sans-serif}
 h1,h2,h3,.elementor-heading-title,.woocommerce-loop-product__title,.product_title{font-family:Amiri,serif!important;color:#6B4226}
@@ -236,16 +267,20 @@ span.onsale{background:#B08D57!important}
 .adeem-wa .elementor-button{border-radius:40px!important;background-color:#2F6B4F!important}
 ul.products li.product{transition:transform .4s}
 ul.products li.product:hover{transform:translateY(-5px)}');
+} catch(\Throwable $e) { $errors[]='Section 13: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 14. Test order */
+try {
 $o=wc_create_order(['customer_id'=>$customer]);
 $o->add_product(wc_get_product($map[1]),1); $o->add_product(wc_get_product($map[6]),2);
 $addr=['first_name'=>'زبون','last_name'=>'تجريبي','address_1'=>'شارع الجامعة','city'=>'عمّان','state'=>'JO:AM','country'=>'JO','email'=>'customer@example.com','phone'=>'0790000000'];
 $o->set_address($addr,'billing'); $o->set_address($addr,'shipping');
 $o->set_payment_method('cod'); $o->set_payment_method_title('الدفع عند الاستلام');
 $o->calculate_totals(); $o->update_status('processing');
+} catch(\Throwable $e) { $errors[]='Section 14: '.$e->getMessage().' (line '.$e->getLine().')'; }
 
 /* 15. Clean up */
+try {
 foreach(['hello-world'=>'post','sample-page'=>'page','privacy-policy'=>'page','refund_returns'=>'page'] as $slug=>$type){
   $x=get_posts(['name'=>$slug,'post_type'=>$type,'post_status'=>'any','numberposts'=>1]);
   if($x) wp_delete_post($x[0]->ID,true);
@@ -255,3 +290,6 @@ foreach(wp_get_themes() as $slug=>$t) if($slug!=='astra') delete_theme($slug);
 foreach(['_wc_activation_redirect','elementor_activation_redirect'] as $t) delete_transient($t);
 if(class_exists('\Elementor\Plugin')) \Elementor\Plugin::$instance->files_manager->clear_cache();
 flush_rewrite_rules();
+} catch(\Throwable $e) { $errors[]='Section 15: '.$e->getMessage().' (line '.$e->getLine().')'; }
+
+if($errors){ echo "ADEEM ERRORS:\n".implode("\n",$errors)."\n"; exit(1); }
